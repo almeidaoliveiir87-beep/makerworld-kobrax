@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "MakerWorld → Kobra X",
+  "version": "1.0.1",
+  "description": "Adiciona o botão \"Baixar pra Kobra X\" no MakerWorld: baixa o 3MF já configurado para a Anycubic Kobra X no Anycubic Slicer Next.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Converter um 3MF para a Kobra X",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "host_permissions": [
+    "https://makerworld.com/*",
+    "https://*.makerworld.com/*",
+    "https://*.bblmw.com/*",
+    "https://*.bambulab.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://makerworld.com/*"],
+      "js": ["inject.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://makerworld.com/*"],
+      "js": ["lib/jszip.min.js", "lib/profiles.js", "lib/convert.js", "content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

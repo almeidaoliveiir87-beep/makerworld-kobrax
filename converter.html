@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MakerWorld → Kobra X</title>
+<style>
+/* VOICE: oficina caprichada, direto ao ponto, em português simples.
+   IDEA: a mesa de impressão — o arquivo "cai" na placa e sai pronto pra Kobra X.
+   PICTURE: placa PEI texturizada dourada, grande, que é a própria área de soltar o arquivo; depois mostra os carretéis de cada cor.
+   COLOUR and TYPE: branco, tinta grafite, dourado PEI dominante, azul elétrico de destaque; Archivo.
+   LAYOUT: título curto, placa grande, depois o relatório (cores → filamentos, ajustes mantidos), passo a passo e opção avançada. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#17181b,#ecebe8);--mute:light-dark(#5d5f66,#a3a4a9);--line:light-dark(#e3e2df,#2a2c31);--card:light-dark(#f6f5f2,#1b1c20);--gold:#c79a4b;--gold2:#a77a30;--goldhi:#e6c27f;--acc:light-dark(#2448ff,#7d93ff);--ok:light-dark(#11804a,#4fd08b);--warn:light-dark(#9a5b00,#f0b45a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1040px;margin:0 auto}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 10px;font-weight:700;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:22px;line-height:1.2;margin:0 0 14px;font-weight:650}
+p{margin:0 0 12px}
+.lead{color:var(--mute);max-width:62ch;font-size:17px}
+.plate{position:relative;margin-top:22px;border-radius:22px;padding:clamp(18px,3vw,30px);min-height:clamp(260px,38vw,360px);display:grid;place-items:center;text-align:center;cursor:pointer;color:#2b2112;
+ background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.35) 1px,transparent 1.4px) 0 0/7px 7px,radial-gradient(120% 90% at 20% 0%,var(--goldhi),var(--gold) 45%,var(--gold2));
+ box-shadow:inset 0 0 0 2px rgba(255,255,255,.25),inset 0 -14px 30px rgba(80,50,10,.25),0 18px 40px -18px rgba(90,60,15,.55);transition:transform .2s}
+.plate::before{content:"";position:absolute;inset:14px;border:2px dashed rgba(43,33,18,.35);border-radius:14px;pointer-events:none}
+.plate.over{transform:scale(1.01);box-shadow:inset 0 0 0 3px var(--acc),0 18px 40px -18px rgba(90,60,15,.55)}
+.plate:focus-visible{outline:3px solid var(--acc);outline-offset:4px}
+.plate b{display:block;font-size:clamp(20px,3vw,26px);font-weight:700;margin:10px 0 4px}
+.plate small{font-size:15px;opacity:.8}
+.plate svg{width:64px;height:64px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:12px;border:0;font:600 16px Archivo,sans-serif;cursor:pointer;background:var(--acc);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.btn[disabled]{opacity:.5;cursor:default}
+.res{display:grid;gap:16px;margin-top:22px}
+.card{background:var(--card);border-radius:18px;padding:18px 20px}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.fname{font-weight:650;font-size:18px;overflow-wrap:anywhere}
+.tag{font-size:14px;color:var(--mute)}
+.spools{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:14px 0}
+.spool{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;background:var(--bg);border-radius:12px;padding:10px}
+.dot{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 7px rgba(255,255,255,.28),inset 0 0 0 1px rgba(0,0,0,.25)}
+.spool .from{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.spool .to{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.spool .to.x{color:var(--warn)}
+.kv{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;padding:0;list-style:none}
+.kv li{font-size:13px;background:var(--bg);border-radius:8px;padding:4px 9px}
+.msg{font-size:15px;margin:6px 0 0}
+.msg.w{color:var(--warn)}.msg.ok{color:var(--ok)}
+.err{color:#c62828;font-weight:600}
+ol.steps{margin:0;padding-left:22px;display:grid;gap:8px;max-width:70ch}
+details{background:var(--card);border-radius:18px;padding:16px 20px;margin-top:18px}
+summary{cursor:pointer;font-weight:650;min-height:28px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.foot{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+input[type=file]{display:none}
+@media(max-width:600px){.plate{min-height:240px}}
+@media(prefers-reduced-motion:reduce){.plate{transition:none}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <h1>Do MakerWorld pra Kobra X sem perder nada</h1>
+  <p class="lead">Solte aqui o .3mf baixado do MakerWorld. O arquivo sai configurado pra Anycubic Kobra X: cores, placas, suporte, preenchimento e paredes do autor continuam; impressora, filamentos e velocidades viram os da Kobra X.</p>
+
+  <div class="plate" id="drop" tabindex="0" role="button" aria-label="Escolher arquivos .3mf">
+    <div>
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 8v32M20 28l12 12 12-12"/><path d="M10 44v8h44v-8"/></svg>
+      <b id="dropTitle">Solte o arquivo .3mf aqui</b>
+      <small id="dropSub">ou toque pra escolher — dá pra mandar vários de uma vez</small>
+    </div>
+  </div>
+  <input type="file" id="pick" accept=".3mf" multiple>
+
+  <div class="res" id="results" aria-live="polite"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Como usar</h2>
+  <ol class="steps">
+    <li>No MakerWorld, use <strong>Download 3MF</strong> (não o botão "Abrir no Bambu Studio").</li>
+    <li>Solte o arquivo na placa dourada acima e toque em <strong>Baixar pra Kobra X</strong>.</li>
+    <li>No Anycubic Slicer Next, abra o arquivo novo (termina em <code>_KobraX.3mf</code>) e escolha abrir <strong>como projeto</strong>.</li>
+    <li>Confira as cores nos slots e fatie. Se aparecer um aviso sobre g-code personalizado, pode confirmar: ele é o da própria Kobra X.</li>
+  </ol>
+
+  <details id="adv">
+    <summary>Avançado: usar os perfis exatos do seu Anycubic Slicer Next</summary>
+    <p class="msg">Por padrão o conversor usa os perfis oficiais da Kobra X (bico 0,4). Se você personalizou perfis ou quer garantia total de compatibilidade com a sua versão do programa, salve um projeto de referência e envie aqui uma vez:</p>
+    <ol class="steps">
+      <li>No Anycubic Slicer Next, escolha a Kobra X e o perfil de impressão que você usa.</li>
+      <li>Adicione um slot pra cada tipo de filamento que costuma usar (ex.: PLA, PLA Matte, PETG).</li>
+      <li>Adicione qualquer peça e use <strong>Arquivo → Salvar projeto como</strong>.</li>
+    </ol>
+    <div class="row">
+      <button class="btn ghost" id="tplBtn" type="button">Enviar projeto de referência</button>
+      <button class="btn ghost" id="tplClear" type="button" hidden>Voltar aos perfis padrão</button>
+      <input type="file" id="tplPick" accept=".3mf">
+    </div>
+    <p class="msg" id="tplStatus">Usando os perfis padrão da Kobra X.</p>
+  </details>
+</div></section>
+
+<footer class="band foot"><div class="wrap">
+  <p>Conversor manual da extensão MakerWorld → Kobra X. No MakerWorld, use o botão azul <b>Baixar pro Anycubic Slicer</b> na página do modelo. Aqui você converte um 3MF que já baixou. Nada sai do seu computador.</p>
+</div></footer>
+
+<script src="lib/jszip.min.js"></script>
+<script src="lib/profiles.js"></script>
+<script src="lib/convert.js"></script>
+<script src="converter.js"></script>
+</body>
+</html>
